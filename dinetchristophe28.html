@@ -186,7 +186,8 @@
     const date = document.getElementById('nouv-date').value;
     const debut = document.getElementById('nouv-debut').value;
     const fin = document.getElementById('nouv-fin').value;
-    const places = parseInt(document.getElementById('nouv-places').value) || 4;
+    const jourSemaine = new Date(date + 'T00:00:00').getDay();
+    const places = parseInt(document.getElementById('nouv-places').value) || (jourSemaine === 0 || jourSemaine === 3 ? 10 : 4);
     const msg = document.getElementById('msg-agenda');
     msg.textContent = "";
 
@@ -205,14 +206,31 @@
     }
 
     const { data: existants } = await sb.from('creneaux').select('heure_debut').eq('date', date);
-    const dejaLa = new Set((existants || []).map(e => e.heure_debut));
+    const dejaLa = new Set((existants || []).map(e => e.heure_debut.slice(0, 5)));
 
     const nouveauxCreneaux = [];
-    for (let h = heureDebutNum; h < heureFinNum; h++) {
-      const hd = String(h).padStart(2, '0') + ":00";
-      const hf = String(h + 1).padStart(2, '0') + ":00";
-      if (!dejaLa.has(hd)) {
-        nouveauxCreneaux.push({ date, heure_debut: hd, heure_fin: hf, places_max: places, places_prises: 0 });
+    if (jourSemaine === 0) {
+      // Le dimanche : une heure de tir, puis quinze minutes de pause.
+      const enMinutes = horaire => {
+        const [h, m] = horaire.split(':').map(Number);
+        return h * 60 + m;
+      };
+      const formatHeure = minutes => String(Math.floor(minutes / 60)).padStart(2, '0')
+        + ':' + String(minutes % 60).padStart(2, '0');
+      for (let minute = enMinutes(debut); minute + 60 <= enMinutes(fin); minute += 75) {
+        const hd = formatHeure(minute);
+        const hf = formatHeure(minute + 60);
+        if (!dejaLa.has(hd)) {
+          nouveauxCreneaux.push({ date, heure_debut: hd, heure_fin: hf, places_max: places, places_prises: 0 });
+        }
+      }
+    } else {
+      for (let h = heureDebutNum; h < heureFinNum; h++) {
+        const hd = String(h).padStart(2, '0') + ":00";
+        const hf = String(h + 1).padStart(2, '0') + ":00";
+        if (!dejaLa.has(hd)) {
+          nouveauxCreneaux.push({ date, heure_debut: hd, heure_fin: hf, places_max: places, places_prises: 0 });
+        }
       }
     }
 
@@ -314,8 +332,8 @@
 
   // Horaires habituels du club selon le jour : à ajuster ici si un jour ils changent.
   const HORAIRES_PAR_DEFAUT = {
-    3: { debut: "14:00", fin: "16:00" }, // mercredi
-    0: { debut: "09:00", fin: "11:00" }, // dimanche
+    3: { debut: "14:00", fin: "16:00", places: 10 }, // mercredi
+    0: { debut: "09:00", fin: "11:15", places: 10 }, // dimanche
   };
 
   function appliquerHorairesParDefaut() {
@@ -323,6 +341,7 @@
     if (!dateStr) return;
     const jourSemaine = new Date(dateStr + "T00:00:00").getDay();
     const defaut = HORAIRES_PAR_DEFAUT[jourSemaine];
+    document.getElementById('nouv-places').value = defaut ? defaut.places : 4;
     if (defaut) {
       document.getElementById('nouv-debut').value = defaut.debut;
       document.getElementById('nouv-fin').value = defaut.fin;
