@@ -5,7 +5,7 @@ decor.id='decor';decor.setAttribute('aria-hidden','true');const hero=document.qu
 if(hero)hero.prepend(decor);
 else if(header){
  decor.className='vsf-interieur';
- (document.getElementById('fermeture-vsf')||header).after(decor);
+ header.after(decor);
 }else if(!document.getElementById('portail')){
  decor.className='vsf-interieur';
  document.body.prepend(decor);
@@ -95,8 +95,6 @@ const paris=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',day:'2-digi
 let actif;
 function actualiser(){
  const [d,m,y]=paris.format(new Date()).split('/').map(Number);
- const date=y*10000+m*100+d;
- const avis=document.getElementById('fermeture-vsf');if(avis)avis.hidden=date<20261213 || date>20270105;
  const prochain=theme(y,m,d);
  if(prochain!==actif){render(prochain);actif=prochain}
 }
@@ -104,4 +102,54 @@ actualiser();
 setInterval(actualiser,30000);
 window.addEventListener('pageshow',actualiser);
 document.addEventListener('visibilitychange',actualiser);
+})();
+
+(()=>{
+'use strict';
+const base='https://xndpmjuzdqwexnligrwh.supabase.co',key='sb_publishable_Pe-GumqkZJFYJj8trS4rWg_KVO_ANhW';
+async function appel(nom,params){
+ const control=new AbortController(),timer=setTimeout(()=>control.abort(),12000);
+ try{
+ const r=await fetch(base+'/rest/v1/rpc/'+nom,{method:'POST',cache:'no-store',signal:control.signal,
+ headers:{apikey:key,'Content-Type':'application/json'},body:JSON.stringify(params)});
+ const data=await r.json();
+ if(!r.ok)throw Error(data.code==='40001'?'Cette annonce a changé. Actualise la liste avant de continuer.':
+ r.status===401||r.status===403?'Session expirée. Reconnecte-toi.':r.status===404?'Module absent de Supabase. Vérifie l’installation SQL.':'Opération refusée. Vérifie les champs et la session.');
+ return data;
+ }finally{clearTimeout(timer)}
+}
+function panneau(a){
+ const div=document.createElement('div');
+ div.className='vsf-annonce';div.dataset.couleur=a.couleur;
+ const parts=a.message.split(/(\b\d{1,2}(?:er)?\s+(?:janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)\s+\d{4}(?: inclus)?|\b\d{1,2}\/\d{1,2}(?:\/\d{2,4})?)/gi);
+ parts.forEach((s,i)=>{if(i%2){const strong=document.createElement('strong');strong.textContent=s;div.append(strong)}else div.append(s)});
+ return div;
+}
+const zone=document.createElement('aside');
+zone.id='vsf-annonces';zone.setAttribute('aria-label','Annonces du club');zone.hidden=true;
+const header=document.querySelector('header.entete'),portail=document.querySelector('#portail');
+if(header)header.after(zone);else document.body.prepend(zone);
+const format=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',day:'2-digit',month:'2-digit',year:'numeric'});
+function jour(){return format.format(new Date()).split('/').reverse().join('-')}
+let derniere=[],enCours=false;
+function afficher(){
+ const date=jour(),items=derniere.filter(a=>!a.fin||a.fin>=date);
+ zone.replaceChildren(...items.map(panneau));zone.hidden=!items.length;
+ if(portail){
+ const boite=portail.querySelector('.boite');
+ if(boite){boite.querySelector('#vsf-annonces-copie')?.remove();const copie=zone.cloneNode(true);copie.id='vsf-annonces-copie';boite.prepend(copie)}
+ }
+}
+async function charger(){
+ if(enCours||document.hidden)return;
+ enCours=true;
+ try{
+ const items=await appel('vsf_bannieres_visibles',{});
+ if(Array.isArray(items))derniere=items;
+ }catch{}finally{enCours=false;afficher()}
+}
+window.VSFBannieres={appel,panneau,charger,jour};
+charger();setInterval(charger,30000);
+document.addEventListener('visibilitychange',charger);
+window.addEventListener('pageshow',e=>{if(e.persisted)charger()});
 })();

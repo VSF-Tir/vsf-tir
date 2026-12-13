@@ -26,24 +26,17 @@ body.fete .bloc-video{border-top:3px solid var(--or)}
 @media(max-width:360px){body.fete .logo-img{height:48px}}
 @media(prefers-reduced-motion:reduce){.hero-contenu{animation:none}}
 
-#fermeture-vsf{
- background:#99152a;
- color:#fff;
- border-block:3px solid #ffdc53;
- text-align:center;
- padding:clamp(12px,1.25vw,20px) 12px;
- font:650 clamp(1.05rem,1.65vw,1.55rem)/1.45 system-ui,sans-serif;
- text-wrap:balance;
-}
-#fermeture-vsf strong{font-weight:850}
-#fermeture-vsf strong:not(:first-child){color:#ffeb70;white-space:nowrap}
-@media(max-width:850px){#fermeture-vsf strong:first-child{display:block;font-size:1.12em;margin-bottom:3px}}
-@media(max-width:340px){#fermeture-vsf strong:not(:first-child){white-space:normal}}
-
 #decor.vsf-interieur{display:none}
 body.fete #decor.vsf-interieur{display:block;position:relative;height:clamp(72px,8vw,108px);background:radial-gradient(ellipse at center bottom,var(--halo),transparent 80%),var(--fond);border-bottom:1px solid var(--or)}
 #decor.vsf-interieur .side{height:100%;width:auto;z-index:1}
 #decor.vsf-interieur .frise{height:45%;width:100%}
 body.fete #portail{background:var(--fond)}
 body.fete #portail .boite{background:var(--fond-carte);border-color:var(--or)}
-@media print{#decor,#effets-vsf,#fermeture-vsf,body.fete #decor.vsf-interieur{display:none!important}}
+@media print{#decor,#effets-vsf,body.fete #decor.vsf-interieur{display:none!important}}
+.vsf-annonce{--accent:#ffeb70;background:#99152a;color:#fff;border-block:3px solid var(--accent);padding:clamp(12px,1.25vw,20px) 12px;text-align:center;font:750 clamp(1.05rem,1.65vw,1.55rem)/1.45 system-ui,sans-serif;white-space:pre-line;text-wrap:balance;overflow-wrap:anywhere}
+.vsf-annonce[data-couleur=orange]{background:#9d3906;--accent:#ffe69d}
+.vsf-annonce[data-couleur=vert]{background:#006044;--accent:#b9ffcf}
+.vsf-annonce[data-couleur=bleu]{background:#164a86;--accent:#bdeaff}
+.vsf-annonce strong{color:var(--accent);font-weight:850}
+#vsf-annonces-copie{margin-bottom:1rem}
+@media print{#vsf-annonces,#vsf-annonces-copie,.vsf-annonce{display:none!important}}

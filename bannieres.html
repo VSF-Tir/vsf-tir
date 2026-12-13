@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="noindex, nofollow" name="robots"/>
+<title>Gestion des bannières — VSF Tir Cible</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&amp;family=Nunito:wght@400;600;800&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<link href="style.css" rel="stylesheet"/>
+<link href="ImageSite/vsf.ico" rel="icon" type="image/x-icon"/>
+
+<style>#gestion{width:min(1140px,94%);margin:2rem auto 5rem}
+#gestion h1{color:var(--menthe);font-size:clamp(1.7rem,4vw,2.6rem);margin:.7rem 0 0}
+#gestion a,#etat{color:var(--or)}
+#gestion .colonnes{display:grid;grid-template-columns:1.15fr 1fr;gap:1.4rem;margin-top:1.5rem}
+#gestion form,#gestion section{min-width:0;background:var(--fond-carte);padding:clamp(14px,3vw,28px);border-radius:16px;align-self:start;scroll-margin-top:135px}
+#gestion h2{font-size:1.35rem}
+#gestion label,#gestion legend{display:block;font-weight:700}
+#gestion input[type=date],#gestion textarea{display:block;width:100%;min-width:0;background:var(--fond);border:1px solid #ffffff50;border-radius:8px;padding:10px;font:inherit;color:white;color-scheme:dark;margin-top:4px;resize:vertical}
+#gestion .inter,#gestion .dates,#gestion fieldset,#gestion .actions,#gestion .ligne{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+#gestion .ligne{justify-content:space-between;margin:0}
+#gestion .dates label{flex:1 1 175px;min-width:0}
+#gestion small{color:#d5e6e5}
+#gestion fieldset{border:0;padding:0;min-width:0}
+#gestion input:is([type=checkbox],[type=radio]){width:18px;height:18px;vertical-align:middle;accent-color:var(--or);margin-right:5px}
+#gestion .inter input{width:22px;height:22px}
+#gestion button{background:var(--fond-carte-alt);font:700 .95rem var(--police-texte);border:1px solid #ffffff45;padding:10px 14px;border-radius:9px;color:white;cursor:pointer}
+#gestion button:hover{border-color:var(--or)}
+#gestion button:disabled{opacity:.55}
+#gestion .primaire{background:var(--or);color:#15222a}
+#gestion .danger{color:#ffb6b6}
+#gestion article{padding:16px;margin-top:14px;border-radius:12px;background:var(--fond);overflow-wrap:anywhere}
+#gestion article p{white-space:pre-line;margin:10px 0}
+#gestion .badge{border-left:5px solid #ff6a71;padding-left:9px}
+#gestion .orange{border-color:#ffa747}#gestion .bleu{border-color:#67b8ff}#gestion .vert{border-color:#44df9c}
+#gestion .actions{margin-bottom:0}
+#apercu{border-radius:8px;overflow:hidden;margin-top:6px}
+#etat{margin:8px 0}
+@media(max-width:850px){#gestion .colonnes{grid-template-columns:100%}}
+</style>
+<script src="vsf-securite.js" data-vsf-protection="admin"></script>
+<link rel="stylesheet" href="themes-vsf.css?v=3"/>
+<script defer src="themes-vsf.js?v=3"></script>
+</head>
+<body>
+<header class="entete">
+<div class="nav-conteneur">
+<a class="logo" href="index.html"><img alt="VSF Tir Cible" class="logo-img" src="ImageSite/logo_club.png"/><span style="font-family:var(--police-titre);font-size:1.3rem;color:#fff;">VSF <span style="color:var(--or);">TIR CIBLE</span></span></a>
+</div>
+</header><main id="gestion">
+<a href="adminbarbaredestroy.html">← Administration</a>
+<h1>Gestion des bannières</h1>
+<p>Les annonces actives s’affichent sur tout le site aux dates choisies, à l’heure de Paris.</p>
+<div class="colonnes">
+<form id="edition">
+<h2 id="titre">Nouvelle bannière</h2>
+<label class="inter"><input type="checkbox" id="active" checked> Activer la bannière</label>
+<label>Message<textarea id="message" rows="4" maxlength="500" required placeholder="Écris le message à afficher sur le site"></textarea></label>
+<div class="dates"><label>Afficher à partir du<input type="date" id="debut" required></label><label>Jusqu’au (inclus)<input type="date" id="fin"></label></div>
+<small>Laisse la fin vide pour un affichage sans limite. Les dates à annoncer sont à écrire dans le message.</small>
+<fieldset><legend>Couleur</legend>
+<label><input name="teinte" type="radio" value="rouge" checked>Rouge</label>
+<label><input name="teinte" type="radio" value="orange">Orange</label>
+<label><input name="teinte" type="radio" value="vert">Vert</label>
+<label><input name="teinte" type="radio" value="bleu">Bleu</label></fieldset>
+<h3>Aperçu</h3><div id="apercu"></div>
+<div class="actions"><button class="primaire" disabled id="sauver">Enregistrer</button><button type="button" id="nouveau">Nouvelle bannière</button></div>
+</form>
+<section><div class="ligne"><h2>Mes bannières</h2><button id="actualiser">Actualiser</button></div>
+<p role="status" id="etat"></p><div id="liste"></div></section>
+</div></main>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+const $=id=>document.getElementById(id),api=window.VSFBannieres;
+let selection=null,busy=false,pret=false;
+const date=s=>s.split('-').reverse().join('/');
+function lire(){
+ return {id:selection?.id,revision:selection?.revision,message:$('message').value.trim(),active:$('active').checked,
+ debut:$('debut').value,fin:$('fin').value||null,couleur:$('edition').elements.teinte.value};
+}
+function preview(){
+ const a=lire();$('fin').min=a.debut;
+ $('message').setCustomValidity(a.message?'':'Écris un message.');
+ $('apercu').replaceChildren(api.panneau({...a,message:a.message||'Ton message apparaîtra ici'}));
+}
+function ouvrir(a){
+ selection=a;$('titre').textContent=a?'Modifier la bannière':'Nouvelle bannière';
+ $('message').value=a?.message||'';$('active').checked=a?.active??true;
+ $('debut').value=a?.debut||api.jour();$('fin').value=a?.fin||'';
+ $('edition').elements.teinte.value=a?.couleur||'rouge';preview();
+}
+function element(parent,type,txt,cls){
+ const n=document.createElement(type);n.textContent=txt;n.className=cls||'';parent.append(n);return n;
+}
+function liste({items,jour}){
+ const box=$('liste');box.replaceChildren();
+ if(!items.length)element(box,'p','Aucune bannière enregistrée.');
+ for(const a of items){
+ const carte=element(box,'article','');
+ const statut=!a.active?'Désactivée':a.fin&&a.fin<jour?'Terminée':a.debut>jour?'Programmée':'En ligne';
+ element(carte,'strong',statut,'badge '+a.couleur);
+ element(carte,'p',a.message);element(carte,'small',date(a.debut)+' → '+(a.fin?date(a.fin):'Sans limite'));
+ const actions=element(carte,'div','','actions');
+ element(actions,'button','Modifier').onclick=()=>{ouvrir(a);$('edition').scrollIntoView({block:'start'})};
+ element(actions,'button',a.active?'Désactiver':'Activer').onclick=()=>envoyer('modifier',{...a,active:!a.active});
+ element(actions,'button','Supprimer','danger').onclick=()=>{if(confirm('Supprimer définitivement cette bannière ?\n\n'+a.message))envoyer('supprimer',a)};
+ }
+}
+async function envoyer(action,item={}){
+ if(busy)return;busy=true;
+ const verrou=v=>$('gestion').querySelectorAll('button,input,textarea').forEach(el=>el.disabled=v);
+ verrou(true);$('etat').textContent='Mise à jour…';
+ try{
+ const token=JSON.parse(sessionStorage.getItem('vsf_maitre')||'{}').jeton;
+ if(!token)throw Error('Session expirée. Reconnecte-toi.');
+ const data=await api.appel('vsf_gerer_bannieres',{p_jeton:token,p_action:action,p_item:item});
+ liste(data);pret=true;
+ if(action==='liste'||action==='ajouter'||item.id===selection?.id)ouvrir(null);
+ $('etat').textContent=action==='liste'?'Liste à jour.':action==='supprimer'?'Bannière supprimée.':'Bannière enregistrée.';
+ if(action!=='liste')api.charger();
+ }catch(e){$('etat').textContent=e instanceof TypeError||e.name==='AbortError'?'Connexion interrompue. Actualise la liste pour vérifier le résultat.':e.message}
+ finally{busy=false;verrou(false);$('sauver').disabled=!pret}
+}
+$('edition').oninput=preview;
+$('edition').onsubmit=e=>{e.preventDefault();if(pret)envoyer(selection?'modifier':'ajouter',lire())};
+$('nouveau').onclick=()=>ouvrir(null);$('actualiser').onclick=()=>envoyer('liste');
+ouvrir(null);envoyer('liste');
+});
+</script>
+</body></html>
