@@ -1,0 +1,38 @@
+
+
+
+ 
+ 
+#decor{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#decor svg{position:absolute;display:block}
+#effets-vsf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2147483646;display:block}
+#decor .side{bottom:0;width:min(28vw,420px);height:auto}
+#decor .left{left:0}#decor .right{right:0}
+#decor .frise{width:100%;height:60px;top:0;left:0}
+body.fete .bande-balle,body.fete .hero:before,body.fete:before{display:none}
+body.fete .hero{background:radial-gradient(ellipse at 50% 85%,var(--halo),transparent 74%),var(--fond);padding-top:4.7rem;padding-bottom:5rem}
+body.fete .hero-contenu{max-width:min(55vw,710px)}
+body.fete .hero h1{font-size:clamp(2rem,4.6vw,3.6rem)}
+body.fete .hero p.intro{color:#f1f3f5}
+body.fete .carte,body.fete .stand{border-top:2px solid var(--or)}
+body.fete .section-tete .eyebrow:before{content:'✦'}
+body.fete .bouton-plein{background:var(--or);color:#171421;border-color:var(--or)}
+body.fete .bouton-vide{color:var(--menthe);border-color:var(--menthe)}
+body.fete .bouton:hover{filter:brightness(1.12)}
+body.fete .nav-liens a[aria-current]:after{display:none}
+body.fete .bloc-video{border-top:3px solid var(--or)}
+@media(max-width:980px) and (min-width:781px){body.fete .nav-liens{gap:.65rem}body.fete .nav-liens a{font-size:.72rem}body.fete .logo-img{height:60px}body.fete .logo span{font-size:1rem!important}}
+@media(max-width:760px){body.fete .hero-contenu{max-width:100%}body.fete .hero{padding:3.7rem 1rem clamp(135px,39vw,210px)}#decor .side{width:min(44vw,235px)}#decor .frise{height:40px}body.fete .hero-actions{gap:10px}body.fete .hero-actions .bouton{padding:.65rem .95rem}}
+@media(max-width:360px){body.fete .logo-img{height:48px}}
+@media(prefers-reduced-motion:reduce){.hero-contenu{animation:none}}
+
+#fermeture-vsf{background:#ffdf9a;color:#30220d;text-align:center;padding:13px 18px;font:500 1rem/1.5 system-ui,sans-serif;text-wrap:balance}
+#fermeture-vsf strong{font-weight:750}
+
+#decor.vsf-interieur{display:none}
+body.fete #decor.vsf-interieur{display:block;position:relative;height:clamp(72px,8vw,108px);background:radial-gradient(ellipse at center bottom,var(--halo),transparent 80%),var(--fond);border-bottom:1px solid var(--or)}
+#decor.vsf-interieur .side{height:100%;width:auto;z-index:1}
+#decor.vsf-interieur .frise{height:45%;width:100%}
+body.fete #portail{background:var(--fond)}
+body.fete #portail .boite{background:var(--fond-carte);border-color:var(--or)}
+@media print{#decor,#effets-vsf,#fermeture-vsf,body.fete #decor.vsf-interieur{display:none!important}}
